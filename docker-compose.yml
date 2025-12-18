@@ -1,0 +1,41 @@
+version: '3.8'
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: bonyad-chatbot-postgres
+    environment:
+      POSTGRES_DB: bonyad_chatbot
+      POSTGRES_USER: bonyad_user
+      POSTGRES_PASSWORD: eslamms
+    ports:
+      - "5433:5432"
+    volumes:
+      - chatbot_postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U bonyad_user -d bonyad_chatbot"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - chatbot-network
+
+  pgadmin:
+    image: dpage/pgadmin4
+    container_name: bonyad-chatbot-pgadmin
+    environment:
+      PGADMIN_DEFAULT_EMAIL: admin@bonyad.com
+      PGADMIN_DEFAULT_PASSWORD: admin123
+    ports:
+      - "5051:80"
+    depends_on:
+      - postgres
+    networks:
+      - chatbot-network
+
+volumes:
+  chatbot_postgres_data:
+
+networks:
+  chatbot-network:
+    driver: bridge
